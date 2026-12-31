@@ -131,11 +131,3 @@ Ces fichiers `.gdt` conservent les données et des scores d’ACP. Ils ne consti
 ### Consultation
 
 Télécharger les fichiers `.gdt`, puis les ouvrir dans Gretl comme fichiers de données. Consulter l’année et les variables de scores correspondantes. Les valeurs de scores absentes ne doivent pas être remplacées par zéro : elles ne représentent pas une position à l’origine du plan. Cette consultation ne recalcule pas les ACP.
-
-### Point de vigilance sur l’échantillon de 2000
-
-Dans la base combinée, la Syrie (`SYR`) dispose des cinq indicateurs en 2000, mais ses scores `PC1_2000` et `PC2_2000` sont absents. Elle ne figure pas dans la base de 64 observations consacrée à 2000. La raison de cette exclusion n’a pas été retrouvée par l’auteur. Il ne faut donc pas présenter la sélection des 64 pays comme résultant uniquement de la suppression des observations avec valeurs manquantes. Aucun changement de données ou de résultats n’a été effectué pour résoudre ce point.
-
-### Reproduction restant à compléter
-
-La version de Gretl, les commandes ou la procédure par menus, les filtres d’échantillon et les réglages exacts doivent encore être documentés. Les fichiers ont été examinés comme données, sans réexécution des ACP sous Gretl. La reproductibilité intégrale de cette partie n’est pas attestée à ce stade.
