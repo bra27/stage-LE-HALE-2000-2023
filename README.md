@@ -116,3 +116,26 @@ L’organisation en dossiers `scripts/`, `donnees/`, `tableaux/`, `figures/` et 
 La sélection des pays a été effectuée avec l’encadrant à partir de DataBank de la Banque mondiale ; elle n’est pas aléatoire. La provenance exacte des séries, leurs versions, la comparabilité LE–HALE, la source de l’IDH et l’année de référence des groupes de revenu restent à consolider. Les analyses ne démontrent pas de causalité.
 
 La présence des classeurs dans ce dépôt ne constitue pas une attestation de leurs droits de redistribution. Les conditions de diffusion restent à vérifier et documenter. Aucun fichier confidentiel, identifiant de connexion ou donnée personnelle inutile ne doit être publié.
+
+## ACP sous Gretl : fichiers et limites
+
+Les ACP décrites dans le rapport portent séparément sur 2000 et 2023 et utilisent les cinq indicateurs socio-économiques centrés et réduits. Les écarts femmes–hommes sont exclus de la construction des axes. La consultation des bases et des scores enregistrés doit être distinguée de la reproduction intégrale des calculs.
+
+### Bases disponibles
+
+- `ACP_2000_avec_scores.gdt` : base de 64 observations de 2000, avec les scores `PC1` et `PC2`.
+- `Base_ACP_2000_2023_avec_scores.gdt` : base de 140 observations pays–année, comprenant notamment `PC1_2000`, `PC2_2000`, `PC1_2023` et `PC2_2023`. Ce fichier regroupe les deux années ; ce n’est pas une base limitée à 2023.
+
+Ces fichiers `.gdt` conservent les données et des scores d’ACP. Ils ne constituent pas, à eux seuls, un script de commandes ni une procédure complète de recalcul. Les effectifs décrits dans le rapport sont de 64 pays en 2000 et 67 en 2023 ; les 140 lignes de la base combinée ne sont pas 140 observations utilisées dans une ACP unique.
+
+### Consultation
+
+Télécharger les fichiers `.gdt`, puis les ouvrir dans Gretl comme fichiers de données. Consulter l’année et les variables de scores correspondantes. Les valeurs de scores absentes ne doivent pas être remplacées par zéro : elles ne représentent pas une position à l’origine du plan. Cette consultation ne recalcule pas les ACP.
+
+### Point de vigilance sur l’échantillon de 2000
+
+Dans la base combinée, la Syrie (`SYR`) dispose des cinq indicateurs en 2000, mais ses scores `PC1_2000` et `PC2_2000` sont absents. Elle ne figure pas dans la base de 64 observations consacrée à 2000. La raison de cette exclusion n’a pas été retrouvée par l’auteur. Il ne faut donc pas présenter la sélection des 64 pays comme résultant uniquement de la suppression des observations avec valeurs manquantes. Aucun changement de données ou de résultats n’a été effectué pour résoudre ce point.
+
+### Reproduction restant à compléter
+
+La version de Gretl, les commandes ou la procédure par menus, les filtres d’échantillon et les réglages exacts doivent encore être documentés. Les fichiers ont été examinés comme données, sans réexécution des ACP sous Gretl. La reproductibilité intégrale de cette partie n’est pas attestée à ce stade.
