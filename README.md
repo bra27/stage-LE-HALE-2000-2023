@@ -68,14 +68,14 @@ Prérequis : avoir exécuté le premier script dans la même session. Les objets
 
 Six fenêtres de sélection de fichiers se succèdent dans l’ordre suivant :
 
-1. Source Banque mondiale des dépenses courantes de santé : feuille `Data`, série `SH.XPD.CHEX.GD.ZS`, colonnes `2000 [YR2000]` et `2023 [YR2023]`. Le nom du classeur n’est pas fixé dans le code : vérifier le contenu des exports fournis.
+1. `P_Data_health_GDP.xlsx` : dépenses courantes de santé, feuille `Data`, série `SH.XPD.CHEX.GD.ZS`, colonnes `2000 [YR2000]` et `2023 [YR2023]`.
 2. `Base_correlations_avec_depenses_sante.xlsx`, feuille `Base_correlations`, produit par le premier bloc.
 3. Source Banque mondiale de population urbaine : feuille `Data`, série `SP.URB.TOTL.IN.ZS`, mêmes colonnes d’années. Le dépôt fournit `P_Data_Urban_population.xlsx` ; la correspondance de son contenu reste à contrôler.
 4. Tableau IDH du PNUD : feuille `Table 2. HDI trends`. Le dépôt fournit `HDR25_Statistical_Annex_HDI_Trends_Table.xlsx` ; le code lit les pays en colonne 2, l’IDH 2000 en colonne 5 et l’IDH 2023 en colonne 17. Cette disposition doit être conservée.
 5. `Base_correlations_sante_urbanisation_IDH.xlsx`, feuille `Base_correlations`, produit par le deuxième bloc.
-6. Source Banque mondiale contenant le PIB par habitant et les dépenses publiques de santé : feuille `Data`, séries `NY.GDP.PCAP.PP.KD` et `SH.XPD.GHED.GD.ZS`, mêmes colonnes d’années. Le nom du classeur n’est pas fixé dans le code : vérifier lequel des exports fournis contient ces deux séries.
+6. `P_Data_Extract_From_World_Development_Indicators.xlsx` : PIB par habitant et dépenses publiques de santé, feuille `Data`, séries `NY.GDP.PCAP.PP.KD` et `SH.XPD.GHED.GD.ZS`, mêmes colonnes d’années.
 
-Les autres exports Banque mondiale fournis sont `P_Data_Extract_From_World_Development_Indicators.xlsx` et `P_Data_health_GDP.xlsx`. Leur attribution précise aux fenêtres 1 et 6 doit être confirmée par leurs codes de séries, pas par leur seul nom.
+L’attribution de `P_Data_health_GDP.xlsx` aux dépenses courantes de santé et de `P_Data_Extract_From_World_Development_Indicators.xlsx` au PIB et aux dépenses publiques de santé a été confirmée par l’auteur le 31 décembre 2026. Cette confirmation identifie les fichiers à sélectionner ; elle ne remplace pas un contrôle indépendant de leurs cellules.
 
 Les jointures finales utilisent `Code ISO3` et `Annee`. Pour l’IDH, une correspondance préalable des noms de pays est effectuée, notamment pour KOR, USA et COD. Le script contrôle les doublons, les correspondances et les dimensions attendues, et conserve les valeurs manquantes sans imputation.
 
@@ -105,7 +105,7 @@ Les résultats détaillés restent dans `resultats` (effectifs, coefficients, va
 ## Éléments restant à documenter
 
 - Versions de R, des packages et environnement de test.
-- Vérification des classeurs sources et de leur attribution exacte aux sélections du script de jointure ; comparaison de la base reconstruite avec celle fournie.
+- Vérification indépendante du contenu des classeurs sources et comparaison de la base reconstruite avec celle fournie.
 - Éléments nécessaires à la reproduction des ACP sous Gretl et couverture des autres figures du rapport.
 - Provenance précise, versions et conditions de redistribution de chaque série.
 
