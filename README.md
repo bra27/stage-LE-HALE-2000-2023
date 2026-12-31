@@ -15,9 +15,9 @@ Analyse descriptive et exploratoire de l’espérance de vie à la naissance (LE
 
 ## État du dépôt
 
-Dépôt en cours de constitution. Les deux scripts R et quatre classeurs Excel sont disponibles à la racine. Leur présence ne signifie pas que toutes les analyses du rapport sont intégralement reproductibles à ce stade.
+Dépôt en cours de constitution. Trois scripts R, des classeurs sources et des bases intermédiaires sont disponibles à la racine. Leur présence ne signifie pas que toutes les analyses du rapport sont intégralement reproductibles à ce stade.
 
-Le 31 décembre 2026, l’auteur a confirmé avoir exécuté les deux scripts sous R sans message d’erreur. Les versions de R et des packages restent à documenter. Une vérification indépendante en Python des calculs de corrélation a été effectuée sur une copie de la base, sans exécution R indépendante ni comparaison directe avec l’objet de résultats de l’auteur.
+Le 31 décembre 2026, l’auteur a confirmé avoir exécuté `base_LE_Hale.R` et `Correlations_LE_HALE.R` sous R sans message d’erreur. Les versions de R et des packages restent à documenter. Une vérification indépendante en Python des calculs de corrélation a été effectuée sur une copie de la base, sans exécution R indépendante ni comparaison directe avec l’objet de résultats de l’auteur. Le script `Indicateurs_socioeconomiques.R` a été relu, sans exécution indépendante attestée.
 
 ## Fichiers et utilisation
 
@@ -32,6 +32,16 @@ install.packages(c("readxl", "dplyr", "tidyr", "openxlsx", "ggplot2"))
 ```
 
 Choisir un répertoire de travail accessible en écriture. Les sorties sont enregistrées dans le répertoire indiqué par `getwd()`. Les scripts utilisent `file.choose()` pour sélectionner les entrées et `View()` pour afficher certains tableaux. Le script de corrélations contient également un appel à l’installation de ggplot2. Les exports PDF font appel à `grDevices::cairo_pdf`.
+
+Pour reconstruire les bases, choisir de préférence un répertoire de travail vide, distinct du dossier contenant les fichiers téléchargés. Plusieurs sorties Excel utilisent `overwrite = FALSE` : leur présence dans le répertoire de travail bloque leur réécriture. Conserver les fichiers fournis et sélectionner les sorties nouvellement créées lorsque le script demande une base intermédiaire.
+
+### Ordre d’exécution
+
+1. `base_LE_Hale.R` : préparer les mesures LE–HALE et créer les objets `tableau_LE_2000_2023` et `base_correlations`.
+2. `Indicateurs_socioeconomiques.R` : ajouter les cinq indicateurs et produire `Base_correlations_5_indicateurs.xlsx`. Exécuter ce script dans la même session R que le premier, sans effacer les objets.
+3. `Correlations_LE_HALE.R` : lire la base finale et réaliser les corrélations.
+
+Pour consulter uniquement les corrélations, le troisième script peut être lancé seul en sélectionnant la base finale déjà fournie. Cela ne reconstruit pas les étapes de préparation.
 
 ### 1. Construction de la base : base_LE_Hale.R
 
@@ -50,13 +60,36 @@ Sorties enregistrées :
 - `Evolution_ecarts_moyens_LE_HALE_2000_2023_compact.pdf` ;
 - `Evolution_ecarts_LE_HALE_par_revenu.pdf`.
 
-D’autres tableaux et un graphique diagnostique sont créés ou affichés dans la session R. L’export Excel utilise `overwrite = FALSE` : si le fichier de sortie existe déjà, le renommer ou choisir un autre répertoire avant de relancer.
+D’autres tableaux et un graphique diagnostique sont créés ou affichés dans la session R. Le script crée aussi `base_correlations` en mémoire, mais ne réalise pas l’ajout des cinq indicateurs socio-économiques.
 
-Le script crée aussi `base_correlations` en mémoire, mais ne réalise pas l’ajout des cinq indicateurs socio-économiques.
+### 2. Ajout des indicateurs : Indicateurs_socioeconomiques.R
 
-### 2. Corrélations : Correlations_LE_HALE.R
+Prérequis : avoir exécuté le premier script dans la même session. Les objets `tableau_LE_2000_2023` et `base_correlations` doivent exister. Charger `openxlsx` avant de lancer ce script seul par blocs : son premier appel à `write.xlsx()` précède son propre appel à `library(openxlsx)` ; l’exécution préalable du premier script charge déjà ce package.
 
-Exécuter le script et sélectionner `Base_correlations_5_indicateurs.xlsx`, feuille `Base_correlations`. Le script peut être lancé indépendamment du premier grâce à cette base déjà préparée.
+Six fenêtres de sélection de fichiers se succèdent dans l’ordre suivant :
+
+1. Source Banque mondiale des dépenses courantes de santé : feuille `Data`, série `SH.XPD.CHEX.GD.ZS`, colonnes `2000 [YR2000]` et `2023 [YR2023]`. Le nom du classeur n’est pas fixé dans le code : vérifier le contenu des exports fournis.
+2. `Base_correlations_avec_depenses_sante.xlsx`, feuille `Base_correlations`, produit par le premier bloc.
+3. Source Banque mondiale de population urbaine : feuille `Data`, série `SP.URB.TOTL.IN.ZS`, mêmes colonnes d’années. Le dépôt fournit `P_Data_Urban_population.xlsx` ; la correspondance de son contenu reste à contrôler.
+4. Tableau IDH du PNUD : feuille `Table 2. HDI trends`. Le dépôt fournit `HDR25_Statistical_Annex_HDI_Trends_Table.xlsx` ; le code lit les pays en colonne 2, l’IDH 2000 en colonne 5 et l’IDH 2023 en colonne 17. Cette disposition doit être conservée.
+5. `Base_correlations_sante_urbanisation_IDH.xlsx`, feuille `Base_correlations`, produit par le deuxième bloc.
+6. Source Banque mondiale contenant le PIB par habitant et les dépenses publiques de santé : feuille `Data`, séries `NY.GDP.PCAP.PP.KD` et `SH.XPD.GHED.GD.ZS`, mêmes colonnes d’années. Le nom du classeur n’est pas fixé dans le code : vérifier lequel des exports fournis contient ces deux séries.
+
+Les autres exports Banque mondiale fournis sont `P_Data_Extract_From_World_Development_Indicators.xlsx` et `P_Data_health_GDP.xlsx`. Leur attribution précise aux fenêtres 1 et 6 doit être confirmée par leurs codes de séries, pas par leur seul nom.
+
+Les jointures finales utilisent `Code ISO3` et `Annee`. Pour l’IDH, une correspondance préalable des noms de pays est effectuée, notamment pour KOR, USA et COD. Le script contrôle les doublons, les correspondances et les dimensions attendues, et conserve les valeurs manquantes sans imputation.
+
+Sorties Excel successives, avec `overwrite = FALSE` :
+
+- `Base_correlations_avec_depenses_sante.xlsx` ;
+- `Base_correlations_sante_urbanisation_IDH.xlsx` ;
+- `Base_correlations_5_indicateurs.xlsx`.
+
+Ces fichiers contiennent la feuille `Base_correlations` et des feuilles de contrôle. Les bases intermédiaires fournies peuvent servir à examiner les étapes ; pour tester une reconstruction, sélectionner celles nouvellement produites. La base finale attendue comporte 140 lignes et 15 colonnes.
+
+### 3. Corrélations : Correlations_LE_HALE.R
+
+Exécuter le script et sélectionner `Base_correlations_5_indicateurs.xlsx`, feuille `Base_correlations`. Pour une reconstruction complète, utiliser le fichier produit à l’étape 2.
 
 Le code attend 140 observations, soit 70 pays par année en 2000 et 2023. Il calcule les corrélations de Spearman bilatérales (`exact = FALSE`) entre trois écarts et cinq indicateurs, puis ajuste les 30 valeurs de p ensemble par Benjamini–Hochberg. Les commentaires mentionnant encore 20 tests ne décrivent pas le nombre réellement calculé : le code en vérifie 30.
 
@@ -72,7 +105,7 @@ Les résultats détaillés restent dans `resultats` (effectifs, coefficients, va
 ## Éléments restant à documenter
 
 - Versions de R, des packages et environnement de test.
-- Sources et étapes d’ajout des cinq indicateurs à la base LE–HALE.
+- Vérification des classeurs sources et de leur attribution exacte aux sélections du script de jointure ; comparaison de la base reconstruite avec celle fournie.
 - Éléments nécessaires à la reproduction des ACP sous Gretl et couverture des autres figures du rapport.
 - Provenance précise, versions et conditions de redistribution de chaque série.
 
